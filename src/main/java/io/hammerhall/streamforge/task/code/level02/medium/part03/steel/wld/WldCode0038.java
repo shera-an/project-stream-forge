@@ -6,6 +6,8 @@ import io.hammerhall.streamforge.task.Title;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
 import lombok.NonNull;
 
 /**
@@ -31,6 +33,14 @@ public class WldCode0038 extends Base {
      * @return ассоциативный массив «континент → список стран с населением > 50 млн»
      */
     public Map<String, List<Country>> task(@NonNull Collection<Country> countries) {
-        throw new UnsupportedOperationException("Реализуйте метод");
+        return countries.stream()
+        .collect(Collectors.groupingBy(
+                Country::getContinent,
+                Collectors.filtering(country -> country.getPopulation() > 50_000_000,
+                        Collectors.toList()))
+        );
+    }
+    void main(){
+        task(countries());
     }
 }

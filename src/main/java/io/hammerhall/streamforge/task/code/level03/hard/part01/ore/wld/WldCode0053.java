@@ -31,6 +31,8 @@ public class WldCode0053 extends Base {
      * @return ассоциативный массив «континент → самый населённый город»
      */
     public Map<String, City> task(@NonNull Collection<Country> countries) {
-        throw new UnsupportedOperationException("Реализуйте метод");
+        return countries.stream()
+                .
+
     }
 }

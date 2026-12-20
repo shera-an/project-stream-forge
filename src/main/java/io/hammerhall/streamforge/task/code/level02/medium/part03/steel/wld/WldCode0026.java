@@ -6,6 +6,12 @@ import io.hammerhall.streamforge.task.Base;
 import io.hammerhall.streamforge.task.Title;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 import lombok.NonNull;
 
 /**
@@ -32,6 +38,20 @@ public class WldCode0026 extends Base {
      * @return список городов-столиц, найденных по идентификатору
      */
     public List<City> task(@NonNull Collection<Country> countries) {
-        throw new UnsupportedOperationException("Реализуйте метод");
+        Map<Integer, City> cit = countries.stream()
+                .flatMap(country -> country.getCities().stream())
+                .collect(Collectors.toMap(
+                        City::getId,
+                        Function.identity(),
+                        (existing, replacement) -> replacement
+                ));
+        List<City> list = countries.stream()
+                .filter(country ->  country.getCapital() != null && cit.get(country.getCapital()) != null)
+                .map(country -> cit.get(country.getCapital()))
+                .toList();
+        return list;
+    }
+    void main(){
+        task(countries());
     }
 }
