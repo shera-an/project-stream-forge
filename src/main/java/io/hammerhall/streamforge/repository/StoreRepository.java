@@ -27,6 +27,9 @@ import io.hammerhall.streamforge.domain.store.PaymentStatus;
 import io.hammerhall.streamforge.domain.store.PaymentWebhook;
 import io.hammerhall.streamforge.domain.store.Price;
 import io.hammerhall.streamforge.domain.store.Product;
+import io.hammerhall.streamforge.domain.store.Promotion;
+import io.hammerhall.streamforge.domain.store.PromotionEvent;
+import io.hammerhall.streamforge.domain.store.PromotionKind;
 import io.hammerhall.streamforge.domain.store.ReturnCondition;
 import io.hammerhall.streamforge.domain.store.ReturnDecision;
 import io.hammerhall.streamforge.domain.store.ReturnReason;
@@ -71,8 +74,8 @@ import java.util.stream.Stream;
  * <p><b>Порядок строк — как в файле</b> (сверен программой по всему набору 22.12.2026):
  * <ul>
  *   <li>по времени, от раннего к позднему, — складские движения, заказы (по созданию), платежи, вебхуки (по получению),
- *       возвраты (по заявке), клиенты (по регистрации), сессии (по началу), поисковые запросы. Номер {@code id} растёт
- *       вместе со временем, у соседних строк момент бывает одинаковым;</li>
+ *       возвраты (по заявке), клиенты (по регистрации), сессии и акции (по началу), поисковые запросы. Номер {@code id}
+ *       растёт вместе со временем, у соседних строк момент бывает одинаковым;</li>
  *   <li>по заказу, внутри него — по порядку переходов — журнал статусов: он <b>не</b> по времени — переходы разных
  *       заказов идут внахлёст;</li>
  *   <li>по сессии, внутри неё — по порядку — события сессий: тоже <b>не</b> по времени;</li>
@@ -85,8 +88,8 @@ import java.util.stream.Stream;
  * первом обращении к любой таблице (см. {@link DataSet}).
  *
  * <p>Внешние ключи — по номеру, как в базе: {@code order.customerId()}, {@code orderItem.productId()}. Соединения —
- * работа задачи, а не загрузчика. Продавцов, акций, партий, перевозчиков и адресов среди таблиц кузницы нет: их
- * номера годятся, чтобы сравнивать и группировать.
+ * работа задачи, а не загрузчика. Продавцов, партий, перевозчиков и адресов среди таблиц кузницы нет: их номера
+ * годятся, чтобы сравнивать и группировать.
  */
 public class StoreRepository {
 
@@ -102,6 +105,9 @@ public class StoreRepository {
             "model_line", "generation", "launched_on", "discontinued_on", "weight_g", "length_mm", "width_mm",
             "height_mm", "warranty_months", "is_bundle");
     static final List<String> PRICES = List.of("product_id", "valid_from", "valid_to", "price");
+    static final List<String> PROMOTIONS = List.of("id", "kind", "name_ru", "name_en", "event", "discount_pct",
+            "discount_amount", "buy_qty", "free_qty", "promo_code", "min_order_amount", "valid_from", "valid_to",
+            "stackable");
     static final List<String> CITIES = List.of("id", "name_ru", "name_en", "region_ru", "region_en",
             "federal_district", "lat", "lon", "timezone", "population", "airport_code");
     static final List<String> WAREHOUSES = List.of("id", "parent_id", "kind", "code", "name_ru", "name_en", "city_id",
@@ -139,6 +145,7 @@ public class StoreRepository {
     private final Table<Category> categories = table("categories.tsv.gz", CATEGORIES, StoreRepository::category);
     private final Table<Brand> brands = table("brands.tsv.gz", BRANDS, StoreRepository::brand);
     private final Table<Product> products = table("products.tsv.gz", PRODUCTS, StoreRepository::product);
+    private final Table<Promotion> promotions = table("promotions.tsv.gz", PROMOTIONS, StoreRepository::promotion);
     private final Table<StoreCity> cities = table("cities.tsv.gz", CITIES, StoreRepository::city);
     private final Table<Warehouse> warehouses = table("warehouses.tsv.gz", WAREHOUSES, StoreRepository::warehouse);
     private final Table<StorageCell> storageCells =
@@ -183,6 +190,11 @@ public class StoreRepository {
     /** Цены — потоком из файла; каждый вызов — новый поток. По товару, внутри товара — по началу действия. */
     public Stream<Price> prices() {
         return stream("prices.tsv.gz", PRICES, StoreRepository::price);
+    }
+
+    /** Акции — по началу действия. */
+    public List<Promotion> promotions() {
+        return promotions.rows();
     }
 
     public List<StoreCity> cities() {
@@ -314,6 +326,13 @@ public class StoreRepository {
         return new Price(integer(f[0]), instant(f[1]), instantOrNull(f[2]), new BigDecimal(f[3]));
     }
 
+    static Promotion promotion(String[] f) {
+        return new Promotion(integer(f[0]), PromotionKind.of(f[1]), f[2], f[3],
+                f[4].isEmpty() ? null : PromotionEvent.of(f[4]), moneyOrNull(f[5]), moneyOrNull(f[6]),
+                integerOrNull(f[7]), integerOrNull(f[8]), textOrNull(f[9]), moneyOrNull(f[10]), instant(f[11]),
+                instant(f[12]), bool(f[13]));
+    }
+
     static StoreCity city(String[] f) {
         return new StoreCity(integer(f[0]), f[1], f[2], f[3], f[4], FederalDistrict.of(f[5]),
                 Double.parseDouble(f[6]), Double.parseDouble(f[7]), ZoneId.of(f[8]), integer(f[9]), f[10]);
@@ -409,6 +428,10 @@ public class StoreRepository {
 
     private static String textOrNull(String value) {
         return value.isEmpty() ? null : value;
+    }
+
+    private static BigDecimal moneyOrNull(String value) {
+        return value.isEmpty() ? null : new BigDecimal(value);
     }
 
     private static LocalDate dateOrNull(String value) {

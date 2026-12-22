@@ -26,6 +26,7 @@ import io.hammerhall.streamforge.domain.store.Payment;
 import io.hammerhall.streamforge.domain.store.PaymentWebhook;
 import io.hammerhall.streamforge.domain.store.Price;
 import io.hammerhall.streamforge.domain.store.Product;
+import io.hammerhall.streamforge.domain.store.Promotion;
 import io.hammerhall.streamforge.domain.store.SearchQuery;
 import io.hammerhall.streamforge.domain.store.Session;
 import io.hammerhall.streamforge.domain.store.SessionEvent;
@@ -210,6 +211,11 @@ public abstract class Base {
 
     protected Collection<Product> products() {
         return StoreHolder.SERVICE.findAllProducts();
+    }
+
+    /** По началу действия; по какой акции дана скидка — {@code OrderItem.promoId()}. */
+    protected Collection<Promotion> promotions() {
+        return StoreHolder.SERVICE.findAllPromotions();
     }
 
     /** Города магазина; {@code cities()} — города набора «Мир». */

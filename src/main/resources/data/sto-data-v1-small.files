@@ -1,11 +1,12 @@
 # sto-data-v1-small — профиль small выпуска sto-data-v1 hammerhall-data: архив целиком, потом файлы
 # строка @archive: путь от адреса выпусков, байт, sha256 архива; файлы: имя, байт, sha256 файла, строк данных
-# в архиве 43 таблицы, здесь — девятнадцать, которые читают задачи; сверено с архивом 22.12.2026
+# в архиве 43 таблицы, здесь — двадцать, которые читают задачи; сверено с архивом 22.12.2026
 @archive	sto-data-v1/sto-data-v1-small.tar	59955200	40fb247b2760c37a25fb3fe82745514acf1fe327a15d48a3b306d08e3bb4c2ac
 categories.tsv.gz	12280	8f10c42c4a0e0f52f63c2f902279e18697092c0573d620e673ae71465635f582	629
 brands.tsv.gz	1276	208e51f6b4cd9b0a9069b1b47903a8bfa4f57d658f951e1a4d97f6c1a16cb9e1	151
 products.tsv.gz	2454740	dbf7d9fc6de6b450ac67d8df67669a00ae2d95dd9b8dc3009c35160de06f140a	50337
 prices.tsv.gz	8332320	d0d9a2ddf03027935509416a1ef0929d7a22de225d0b6ef8d7dbd602df502aea	1186967
+promotions.tsv.gz	56147	f4767861e38d5325f8fd92c32f4f4d691a62df1b25fe0123169c170a5cec8a00	2572
 cities.tsv.gz	6732	0e06fecfa18e3a7a29e613c7ae991d81c2745220c97a93471dc75848be6f5e88	149
 warehouses.tsv.gz	100908	1895f4104724e5ad5246cd8ad76c8e696e1605768f02b80316816742938e43eb	3078
 storage_cells.tsv.gz	2188531	11d7a1f08c580dfe42fcca8e8626017a82d9ec42cdf9e228358358160a62cb6d	291000

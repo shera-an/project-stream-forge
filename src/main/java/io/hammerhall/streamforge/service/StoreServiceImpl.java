@@ -11,6 +11,7 @@ import io.hammerhall.streamforge.domain.store.Payment;
 import io.hammerhall.streamforge.domain.store.PaymentWebhook;
 import io.hammerhall.streamforge.domain.store.Price;
 import io.hammerhall.streamforge.domain.store.Product;
+import io.hammerhall.streamforge.domain.store.Promotion;
 import io.hammerhall.streamforge.domain.store.SearchQuery;
 import io.hammerhall.streamforge.domain.store.Session;
 import io.hammerhall.streamforge.domain.store.SessionEvent;
@@ -44,6 +45,11 @@ public class StoreServiceImpl implements StoreService {
     @Override
     public Collection<Product> findAllProducts() {
         return storeRepository.products();
+    }
+
+    @Override
+    public Collection<Promotion> findAllPromotions() {
+        return storeRepository.promotions();
     }
 
     @Override

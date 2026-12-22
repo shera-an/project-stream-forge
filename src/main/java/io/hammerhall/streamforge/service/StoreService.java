@@ -11,6 +11,7 @@ import io.hammerhall.streamforge.domain.store.Payment;
 import io.hammerhall.streamforge.domain.store.PaymentWebhook;
 import io.hammerhall.streamforge.domain.store.Price;
 import io.hammerhall.streamforge.domain.store.Product;
+import io.hammerhall.streamforge.domain.store.Promotion;
 import io.hammerhall.streamforge.domain.store.SearchQuery;
 import io.hammerhall.streamforge.domain.store.Session;
 import io.hammerhall.streamforge.domain.store.SessionEvent;
@@ -35,6 +36,9 @@ public interface StoreService {
     Collection<Brand> findAllBrands();
 
     Collection<Product> findAllProducts();
+
+    /** По началу действия. */
+    Collection<Promotion> findAllPromotions();
 
     Collection<StoreCity> findAllCities();
 
