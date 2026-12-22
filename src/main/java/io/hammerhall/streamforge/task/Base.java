@@ -15,16 +15,38 @@ import io.hammerhall.streamforge.domain.movie.DirectorGenre;
 import io.hammerhall.streamforge.domain.movie.Genre;
 import io.hammerhall.streamforge.domain.movie.Movie;
 import io.hammerhall.streamforge.domain.movie.Role;
+import io.hammerhall.streamforge.domain.store.Brand;
+import io.hammerhall.streamforge.domain.store.Category;
+import io.hammerhall.streamforge.domain.store.Customer;
+import io.hammerhall.streamforge.domain.store.Order;
+import io.hammerhall.streamforge.domain.store.OrderItem;
+import io.hammerhall.streamforge.domain.store.OrderReturn;
+import io.hammerhall.streamforge.domain.store.OrderStatusChange;
+import io.hammerhall.streamforge.domain.store.Payment;
+import io.hammerhall.streamforge.domain.store.PaymentWebhook;
+import io.hammerhall.streamforge.domain.store.Price;
+import io.hammerhall.streamforge.domain.store.Product;
+import io.hammerhall.streamforge.domain.store.SearchQuery;
+import io.hammerhall.streamforge.domain.store.Session;
+import io.hammerhall.streamforge.domain.store.SessionEvent;
+import io.hammerhall.streamforge.domain.store.Shipment;
+import io.hammerhall.streamforge.domain.store.StockMovement;
+import io.hammerhall.streamforge.domain.store.StorageCell;
+import io.hammerhall.streamforge.domain.store.StoreCity;
+import io.hammerhall.streamforge.domain.store.Warehouse;
 import io.hammerhall.streamforge.domain.world.City;
 import io.hammerhall.streamforge.domain.world.Country;
 import io.hammerhall.streamforge.domain.world.CountryLanguage;
 import io.hammerhall.streamforge.repository.AirRepository;
 import io.hammerhall.streamforge.repository.MovieRepository;
+import io.hammerhall.streamforge.repository.StoreRepository;
 import io.hammerhall.streamforge.repository.WorldRepository;
 import io.hammerhall.streamforge.service.AirService;
 import io.hammerhall.streamforge.service.AirServiceImpl;
 import io.hammerhall.streamforge.service.MovieService;
 import io.hammerhall.streamforge.service.MovieServiceImpl;
+import io.hammerhall.streamforge.service.StoreService;
+import io.hammerhall.streamforge.service.StoreServiceImpl;
 import io.hammerhall.streamforge.service.WorldService;
 import io.hammerhall.streamforge.service.WorldServiceImpl;
 import java.util.Collection;
@@ -80,6 +102,16 @@ public abstract class Base {
     private static final class AirHolder {
         private static final AirService SERVICE =
                 new AirServiceImpl(new AirRepository());
+    }
+
+    /**
+     * Держатель данных магазина «Кременъ» — четвёртый, по той же причине. При первом обращении к таблице архив
+     * профиля {@code small} (60 МБ) скачивается из выпуска {@code hammerhall-data} в {@code ~/.hammerhall/data/} и
+     * дальше берётся с диска (см. {@link StoreRepository}).
+     */
+    private static final class StoreHolder {
+        private static final StoreService SERVICE =
+                new StoreServiceImpl(new StoreRepository());
     }
 
     protected Collection<Movie> movies() {
@@ -161,5 +193,103 @@ public abstract class Base {
 
     protected Stream<BoardingPass> boardingPasses() {
         return AirHolder.SERVICE.streamBoardingPasses();
+    }
+
+    // ---------------------------------------------------------------- магазин «Кременъ»
+
+    // Таблицы — неизменяемыми коллекциями в порядке файла: читаются один раз и держатся в памяти.
+
+    /** Категории: корень первым, родитель раньше потомков. */
+    protected Collection<Category> categories() {
+        return StoreHolder.SERVICE.findAllCategories();
+    }
+
+    protected Collection<Brand> brands() {
+        return StoreHolder.SERVICE.findAllBrands();
+    }
+
+    protected Collection<Product> products() {
+        return StoreHolder.SERVICE.findAllProducts();
+    }
+
+    /** Города магазина; {@code cities()} — города набора «Мир». */
+    protected Collection<StoreCity> storeCities() {
+        return StoreHolder.SERVICE.findAllCities();
+    }
+
+    protected Collection<Warehouse> warehouses() {
+        return StoreHolder.SERVICE.findAllWarehouses();
+    }
+
+    protected Collection<StorageCell> storageCells() {
+        return StoreHolder.SERVICE.findAllStorageCells();
+    }
+
+    /** По моменту регистрации. */
+    protected Collection<Customer> customers() {
+        return StoreHolder.SERVICE.findAllCustomers();
+    }
+
+    /** По моменту создания. */
+    protected Collection<Order> orders() {
+        return StoreHolder.SERVICE.findAllOrders();
+    }
+
+    /** По номеру заказа, внутри заказа — по номеру строки. */
+    protected Collection<OrderItem> orderItems() {
+        return StoreHolder.SERVICE.findAllOrderItems();
+    }
+
+    /** По номеру заказа, внутри заказа — по порядку переходов; не по времени. */
+    protected Collection<OrderStatusChange> orderStatusChanges() {
+        return StoreHolder.SERVICE.findAllOrderStatusChanges();
+    }
+
+    /** По моменту платежа. */
+    protected Collection<Payment> payments() {
+        return StoreHolder.SERVICE.findAllPayments();
+    }
+
+    /** По моменту получения. */
+    protected Collection<PaymentWebhook> paymentWebhooks() {
+        return StoreHolder.SERVICE.findAllPaymentWebhooks();
+    }
+
+    /** По номеру; со временем он не связан. */
+    protected Collection<Shipment> shipments() {
+        return StoreHolder.SERVICE.findAllShipments();
+    }
+
+    /** По моменту заявки. */
+    protected Collection<OrderReturn> orderReturns() {
+        return StoreHolder.SERVICE.findAllOrderReturns();
+    }
+
+    /** По моменту начала. */
+    protected Collection<Session> sessions() {
+        return StoreHolder.SERVICE.findAllSessions();
+    }
+
+    /** По номеру сессии, внутри сессии — по порядку; не по времени. */
+    protected Collection<SessionEvent> sessionEvents() {
+        return StoreHolder.SERVICE.findAllSessionEvents();
+    }
+
+    /** По моменту запроса. */
+    protected Collection<SearchQuery> searchQueries() {
+        return StoreHolder.SERVICE.findAllSearchQueries();
+    }
+
+    // Цены (1,2 миллиона периодов) и складской журнал (833 тысячи строк) — потоками: каждый вызов читает файл
+    // заново. Поток одноразовый; бросаешь на полпути — закрой его: try (var s = …) { … }.
+
+    /** По номеру товара, внутри товара — по началу действия. */
+    protected Stream<Price> prices() {
+        return StoreHolder.SERVICE.streamPrices();
+    }
+
+    /** По времени. */
+    protected Stream<StockMovement> stockMovements() {
+        return StoreHolder.SERVICE.streamStockMovements();
     }
 }
